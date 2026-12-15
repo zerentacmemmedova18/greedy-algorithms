@@ -1,0 +1,816 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Greedy Algorithms — DSA Research Project</title>
+    <meta
+      name="description"
+      content="Interactive DSA presentation on Greedy Algorithms by Zerentac Memmedova: Coin Change demo vs Dynamic Programming, Activity Selection, Python code, Big-O complexity, and quiz."
+    />
+    <meta property="og:title" content="Greedy Algorithms — DSA Research Project" />
+    <meta
+      property="og:description"
+      content="Interactive DSA presentation on Greedy Algorithms by Zerentac Memmedova: Coin Change demo vs Dynamic Programming, Activity Selection, Python code, Big-O complexity, and quiz."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="header-inner">
+        <a href="#overview" class="brand-link" data-jump="overview">Greedy Algorithms</a>
+        <nav class="nav-links" aria-label="Primary sections">
+          <a href="#problem" class="nav-link" data-jump="problem">Problem</a>
+          <a href="#example" class="nav-link" data-jump="example">Example</a>
+          <a href="#interactive" class="nav-link" data-jump="interactive">Coin Demo</a>
+          <a href="#code" class="nav-link" data-jump="code">Code</a>
+          <a href="#quiz" class="nav-link" data-jump="quiz">Quiz</a>
+        </nav>
+        <button id="slide-mode-btn" type="button" class="btn btn-primary btn-sm">Slide Mode</button>
+      </div>
+    </header>
+
+    <div id="slide-bar" class="slide-bar">
+      <div class="slide-bar-inner">
+        <div id="slide-tabs" class="slide-tabs"></div>
+        <div class="slide-controls">
+          <button id="prev-slide-btn" type="button" class="btn btn-secondary btn-sm">Previous</button>
+          <span id="slide-counter" class="slide-counter">1 / 9</span>
+          <button id="next-slide-btn" type="button" class="btn btn-primary btn-sm">Next</button>
+        </div>
+      </div>
+    </div>
+
+    <main>
+      <section id="overview" class="hero active-slide" data-slide-id="overview">
+        <div class="container hero-grid">
+          <div>
+            <p class="meta-line">
+              DSA Research Project · Topic 01 · <strong>Zerentac Memmedova</strong>
+            </p>
+            <h1 class="hero-title">Greedy Algorithms: Local Choices, Global Consequences</h1>
+            <p class="hero-lead">
+              A greedy algorithm builds a solution piece by piece, always picking the option that
+              looks best right now without ever looking back. Sometimes that intuition gives the
+              fastest possible optimal answer — and sometimes, as with coins
+              <code class="inline-code">[1, 3, 4]</code> for amount
+              <code class="inline-code">6</code>, it falls into a trap.
+            </p>
+            <div class="hero-actions">
+              <button type="button" class="btn btn-primary" data-jump="interactive">
+                Open Coin-Change Demo
+              </button>
+              <button id="start-walkthrough-btn" type="button" class="btn btn-secondary">
+                Start 8-Part Walkthrough
+              </button>
+            </div>
+          </div>
+
+          <div class="toc-card">
+            <h2>Inside This Presentation</h2>
+            <p>Click any of the eight required modules to jump directly there.</p>
+            <ol class="toc-list">
+              <li><button type="button" class="toc-btn" data-jump="problem"><span><span class="toc-num">01</span>The Real-World Problem</span><span>&rarr;</span></button></li>
+              <li><button type="button" class="toc-btn" data-jump="how-it-works"><span><span class="toc-num">02</span>How Greedy Algorithms Work</span><span>&rarr;</span></button></li>
+              <li><button type="button" class="toc-btn" data-jump="example"><span><span class="toc-num">03</span>Step-by-Step Worked Example</span><span>&rarr;</span></button></li>
+              <li><button type="button" class="toc-btn" data-jump="interactive"><span><span class="toc-num">04</span>Interactive Coin-Change Lab</span><span>&rarr;</span></button></li>
+              <li><button type="button" class="toc-btn" data-jump="code"><span><span class="toc-num">05</span>Python Implementation</span><span>&rarr;</span></button></li>
+              <li><button type="button" class="toc-btn" data-jump="complexity"><span><span class="toc-num">06</span>Time &amp; Space Complexity</span><span>&rarr;</span></button></li>
+              <li><button type="button" class="toc-btn" data-jump="comparison"><span><span class="toc-num">07</span>Comparison &amp; Real-World Use</span><span>&rarr;</span></button></li>
+              <li><button type="button" class="toc-btn" data-jump="quiz"><span><span class="toc-num">08</span>Self-Check Quiz &amp; Sources</span><span>&rarr;</span></button></li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <div class="container main-sections">
+        <!-- 01. The Problem -->
+        <section id="problem" class="presentation-section first-section" data-slide-id="problem">
+          <p class="section-kicker">01. The Problem</p>
+          <h2 class="section-title">What real problem do greedy algorithms solve?</h2>
+          <p class="section-desc">
+            Many real-world tasks are optimization problems: we want the minimum cost, the fewest
+            items, or the maximum number of scheduled events without breaking constraints. Checking
+            every possible combination grows exponentially, so we need a strategy that makes fast,
+            decisive choices step by step [1][2].
+          </p>
+
+          <div class="grid-2">
+            <article class="card">
+              <h3 class="card-title">Everyday Example 1: Cashier Making Change</h3>
+              <p class="card-sub">Minimizing physical coins handed back</p>
+              <p class="card-body">
+                Suppose a customer needs <strong>41 cents</strong> in change using US coins
+                (<span class="font-mono">25¢, 10¢, 5¢, 1¢</span>). A cashier instinctively reaches
+                for the largest coin that fits (<span class="font-mono">25¢</span>), leaving
+                <span class="font-mono">16¢</span>, then grabs <span class="font-mono">10¢</span>,
+                <span class="font-mono">5¢</span>, and <span class="font-mono">1¢</span>. Four
+                coins, done instantly.
+              </p>
+            </article>
+
+            <article class="card">
+              <h3 class="card-title">Everyday Example 2: Booking a Single Lecture Hall</h3>
+              <p class="card-sub">Maximizing events in one shared room</p>
+              <p class="card-body">
+                Seven student clubs request the same auditorium with overlapping start and end times.
+                Picking the club that <strong>finishes earliest</strong> frees the room as soon as
+                possible, leaving maximum room on the calendar for later clubs.
+              </p>
+            </article>
+          </div>
+        </section>
+
+        <!-- 02. How It Works -->
+        <section id="how-it-works" class="presentation-section" data-slide-id="how-it-works">
+          <p class="section-kicker">02. How It Works</p>
+          <h2 class="section-title">Plain-language logic and visual diagrams</h2>
+          <p class="section-desc">
+            A greedy algorithm operates in a loop: inspect the remaining problem, pick the single
+            choice that looks best right now according to a fixed rule, lock it in forever, and
+            shrink the remaining problem. It never backtracks.
+          </p>
+
+          <div class="grid-2">
+            <div class="card">
+              <h3 class="card-title">Diagram A: Commit-Once Greedy Loop vs Backtracking</h3>
+              <p class="card-sub">Greedy follows one straight commitment rather than branching.</p>
+              <div class="diagram-wrap">
+                <svg
+                  viewBox="0 0 520 210"
+                  class="diagram-svg"
+                  role="img"
+                  aria-label="Diagram comparing single-path greedy selection against multi-branch exhaustive search"
+                >
+                  <text x="12" y="24" fill="#1d4ed8" font-size="12" font-weight="600">
+                    Greedy Path (One straight commitment)
+                  </text>
+                  <rect x="12" y="38" width="96" height="44" rx="8" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.5" />
+                  <text x="60" y="57" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="600">Sort / Rank</text>
+                  <text x="60" y="72" text-anchor="middle" fill="#475569" font-size="10">Candidates</text>
+                  <line x1="108" y1="60" x2="140" y2="60" stroke="#1D4ED8" stroke-width="1.75" />
+                  <polygon points="140,56 148,60 140,64" fill="#1D4ED8" />
+                  <rect x="148" y="38" width="112" height="44" rx="8" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.5" />
+                  <text x="204" y="57" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="600">Pick Local Best</text>
+                  <text x="204" y="72" text-anchor="middle" fill="#475569" font-size="10">If feasible</text>
+                  <line x1="260" y1="60" x2="292" y2="60" stroke="#1D4ED8" stroke-width="1.75" />
+                  <polygon points="292,56 300,60 292,64" fill="#1D4ED8" />
+                  <rect x="300" y="38" width="104" height="44" rx="8" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.5" />
+                  <text x="352" y="57" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="600">Shrink Problem</text>
+                  <text x="352" y="72" text-anchor="middle" fill="#475569" font-size="10">Never undo</text>
+                  <line x1="404" y1="60" x2="434" y2="60" stroke="#047857" stroke-width="1.75" />
+                  <polygon points="434,56 442,60 434,64" fill="#047857" />
+                  <rect x="442" y="38" width="66" height="44" rx="8" fill="#ECFDF5" stroke="#047857" stroke-width="1.5" />
+                  <text x="475" y="64" text-anchor="middle" fill="#065f46" font-size="11" font-weight="600">Done</text>
+
+                  <text x="12" y="118" fill="#475569" font-size="12" font-weight="600">
+                    Exhaustive / Backtracking (Branches at every choice)
+                  </text>
+                  <circle cx="44" cy="162" r="16" fill="#F1F5F9" stroke="#94A3B8" stroke-width="1.5" />
+                  <text x="44" y="166" text-anchor="middle" fill="#334155" font-size="10">Start</text>
+                  <line x1="60" y1="156" x2="128" y2="136" stroke="#94A3B8" stroke-width="1.25" />
+                  <line x1="60" y1="168" x2="128" y2="188" stroke="#94A3B8" stroke-width="1.25" />
+                  <rect x="128" y="122" width="84" height="26" rx="6" fill="#F8FAFC" stroke="#CBD5E1" />
+                  <text x="170" y="139" text-anchor="middle" fill="#475569" font-size="10">Try Option 1</text>
+                  <rect x="128" y="175" width="84" height="26" rx="6" fill="#F8FAFC" stroke="#CBD5E1" />
+                  <text x="170" y="192" text-anchor="middle" fill="#475569" font-size="10">Try Option 2</text>
+                  <text x="230" y="139" fill="#64748b" font-size="10">Explore sub-trees &amp; compare all</text>
+                  <text x="230" y="192" fill="#64748b" font-size="10">Backtrack if suboptimal</text>
+                </svg>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3 class="card-title">Diagram B: The Two Rules That Decide Success or Failure</h3>
+              <p class="card-sub">Greedy only guarantees optimality when both properties hold [3].</p>
+              <div class="rule-box">
+                <div class="rule-title">1. Greedy Choice Property</div>
+                <div class="rule-text">
+                  Making the locally best pick now can always be extended into a globally optimal
+                  solution without ever needing to undo it.
+                </div>
+              </div>
+              <div class="rule-box">
+                <div class="rule-title">2. Optimal Substructure</div>
+                <div class="rule-text">
+                  Once you take the greedy pick, what remains is a smaller version of the exact same
+                  problem.
+                </div>
+              </div>
+              <div class="rule-box warn">
+                <div class="rule-title">Why [1, 3, 4] for Amount 6 Breaks Greedy</div>
+                <div class="rule-text">
+                  Picking 4 first forces 4 + 1 + 1 (3 coins), even though 3 + 3 achieves 6 in just 2
+                  coins.
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="card" style="margin-top:20px;">
+            <h3 class="card-title">Diagram C: Coins [1, 3, 4], Amount 6 — Greedy Path vs Best Path</h3>
+            <p class="card-sub">Each circle is the remaining amount. Greedy follows the red path; the best answer is the green path.</p>
+            <div class="diagram-wrap">
+              <svg viewBox="0 0 520 210" class="diagram-svg" role="img" aria-label="Decision paths for coins 1, 3, 4 and amount 6: greedy uses 4+1+1 (3 coins), optimal uses 3+3 (2 coins)">
+                <circle cx="40" cy="105" r="20" fill="#F1F5F9" stroke="#64748B" stroke-width="1.5" /><text x="40" y="110" text-anchor="middle" font-size="14" font-weight="600" fill="#0f172a">6</text>
+                <line x1="60" y1="98" x2="140" y2="58" stroke="#BE123C" stroke-width="2" /><text x="82" y="68" font-size="11" fill="#BE123C">take 4</text>
+                <circle cx="160" cy="50" r="20" fill="#FFF1F2" stroke="#BE123C" stroke-width="1.5" /><text x="160" y="55" text-anchor="middle" font-size="14" font-weight="600" fill="#0f172a">2</text>
+                <line x1="180" y1="50" x2="260" y2="50" stroke="#BE123C" stroke-width="2" /><text x="204" y="42" font-size="11" fill="#BE123C">take 1</text>
+                <circle cx="280" cy="50" r="20" fill="#FFF1F2" stroke="#BE123C" stroke-width="1.5" /><text x="280" y="55" text-anchor="middle" font-size="14" font-weight="600" fill="#0f172a">1</text>
+                <line x1="300" y1="50" x2="380" y2="50" stroke="#BE123C" stroke-width="2" /><text x="324" y="42" font-size="11" fill="#BE123C">take 1</text>
+                <circle cx="400" cy="50" r="20" fill="#FFF1F2" stroke="#BE123C" stroke-width="1.5" /><text x="400" y="55" text-anchor="middle" font-size="14" font-weight="600" fill="#0f172a">0</text>
+                <text x="430" y="54" font-size="12" font-weight="600" fill="#BE123C">4+1+1 = 3 coins</text>
+                <line x1="60" y1="112" x2="140" y2="152" stroke="#047857" stroke-width="2" /><text x="80" y="146" font-size="11" fill="#047857">take 3</text>
+                <circle cx="160" cy="160" r="20" fill="#ECFDF5" stroke="#047857" stroke-width="1.5" /><text x="160" y="165" text-anchor="middle" font-size="14" font-weight="600" fill="#0f172a">3</text>
+                <line x1="180" y1="160" x2="260" y2="160" stroke="#047857" stroke-width="2" /><text x="204" y="152" font-size="11" fill="#047857">take 3</text>
+                <circle cx="280" cy="160" r="20" fill="#ECFDF5" stroke="#047857" stroke-width="1.5" /><text x="280" y="165" text-anchor="middle" font-size="14" font-weight="600" fill="#0f172a">0</text>
+                <text x="310" y="164" font-size="12" font-weight="600" fill="#047857">3+3 = 2 coins (best)</text>
+              </svg>
+            </div>
+          </div>
+        </section>
+
+        <!-- 03. Worked Example -->
+        <section id="example" class="presentation-section" data-slide-id="example">
+          <div class="section-header-row">
+            <div>
+              <p class="section-kicker">03. Step-by-Step Worked Example</p>
+              <h2 class="section-title">Activity Selection on 7 campus events</h2>
+              <p class="section-desc">
+                First sort all 7 events by <strong>earliest finish time</strong>. Step through the
+                scan to watch how each event is accepted or rejected in one pass. The proof that this rule is optimal is in [3].
+              </p>
+            </div>
+            <div class="slide-controls">
+              <button id="act-prev-btn" type="button" class="btn btn-secondary btn-sm">Prev</button>
+              <span id="act-step-counter" class="slide-counter tabular-nums">Step 7 / 7</span>
+              <button id="act-next-btn" type="button" class="btn btn-primary btn-sm">Next</button>
+              <button id="act-reset-btn" type="button" class="btn btn-secondary btn-sm">Reset</button>
+            </div>
+          </div>
+
+          <div class="grid-12">
+            <div class="card col-7">
+              <div class="timeline-head">
+                <h3 class="card-title">Sorted by Earliest Finish Time (9:00 – 17:00)</h3>
+                <div class="timeline-legend">
+                  <span id="act-selected-count">Selected (4)</span>
+                  <span id="act-rejected-count">Overlap Skipped (3)</span>
+                </div>
+              </div>
+              <div class="axis-row">
+                <span>Event</span>
+                <div class="axis-hours">
+                  <span>9:00</span><span>11:00</span><span>13:00</span><span>15:00</span><span>17:00</span>
+                </div>
+              </div>
+              <div id="activity-rows"></div>
+            </div>
+
+            <div class="card col-5 trace-card">
+              <div>
+                <h3 class="card-title">Step-by-Step Decision Trace</h3>
+                <p class="card-sub">
+                  Rule: accept if <span class="font-mono">start &gt;= last_finish</span>.
+                </p>
+                <div id="act-highlight" class="step-highlight"></div>
+                <ol id="act-step-list" class="step-list"></ol>
+              </div>
+              <div class="trace-footer">
+                <span>Maximum compatible events:</span>
+                <strong id="act-total-selected" class="font-mono tabular-nums">4 of 7</strong>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 04. Interactive Coin-Change Lab -->
+        <section id="interactive" class="presentation-section" data-slide-id="interactive">
+          <p class="section-kicker">04. Interactive Element</p>
+          <h2 class="section-title">Coin-Change Lab: Greedy vs Optimal Answer</h2>
+          <p class="section-desc">
+            Pick a coin system and a target amount to compare the greedy algorithm's answer against
+            the true minimum-coin solution computed via Dynamic Programming.
+          </p>
+
+          <div class="card coin-controls-card">
+            <span class="control-label">
+              1. Choose a coin system preset or enter custom denominations
+            </span>
+            <div id="coin-presets" class="preset-group"></div>
+            <p id="preset-note" class="preset-note"></p>
+
+            <div class="grid-2 coin-inputs-grid">
+              <form id="custom-coins-form">
+                <label for="custom-coins-input" class="control-label">
+                  Coin denominations (active:
+                  <span id="active-coins-label" class="font-mono">[1, 3, 4]</span>)
+                </label>
+                <div class="input-row">
+                  <input
+                    id="custom-coins-input"
+                    class="text-input"
+                    type="text"
+                    value="1, 3, 4"
+                    placeholder="e.g. 1, 3, 4"
+                  />
+                  <button type="submit" class="btn btn-dark btn-sm">Apply Coins</button>
+                </div>
+                <div id="custom-coins-error" class="error-msg" role="alert"></div>
+              </form>
+
+              <div>
+                <div class="amount-header">
+                  <label for="amount-slider" class="control-label">
+                    Target Amount: <span id="amount-label" class="font-mono">6 units</span>
+                  </label>
+                  <div id="quick-amounts" class="quick-amounts"></div>
+                </div>
+                <div class="input-row">
+                  <input id="amount-slider" class="amount-range" type="range" min="0" max="100" value="6" />
+                  <input
+                    id="amount-number"
+                    type="number"
+                    min="0"
+                    max="100"
+                    value="6"
+                    class="text-input amount-number-input tabular-nums"
+                    aria-label="Target amount number"
+                  />
+                </div>
+                <div id="amount-error" class="error-msg" role="alert"></div>
+              </div>
+            </div>
+          </div>
+
+          <div id="coin-verdict" class="verdict-banner" data-testid="coin-verdict"></div>
+
+          <div class="grid-2">
+            <div class="card" data-testid="greedy-result-card">
+              <div class="result-head">
+                <div>
+                  <h3 class="card-title">Greedy Algorithm Answer</h3>
+                  <p class="card-sub">Largest fitting coin first, no undo</p>
+                </div>
+                <div>
+                  <div id="greedy-count" class="result-count tabular-nums">3 coins</div>
+                  <div id="greedy-status" class="result-status">SUBOPTIMAL (+1)</div>
+                </div>
+              </div>
+
+              <div class="trace-toolbar">
+                <span id="greedy-step-meta" class="trace-meta"></span>
+                <div class="slide-controls">
+                  <button id="coin-prev-btn" type="button" class="btn btn-secondary btn-sm">Prev</button>
+                  <button id="coin-play-btn" type="button" class="btn btn-primary btn-sm">Animate</button>
+                  <button id="coin-next-btn" type="button" class="btn btn-secondary btn-sm">Next</button>
+                  <button id="coin-reset-btn" type="button" class="btn btn-secondary btn-sm">Reset</button>
+                </div>
+              </div>
+
+              <div id="greedy-coins-well" class="coins-well"></div>
+              <ol id="greedy-trace-list" class="step-list"></ol>
+            </div>
+
+            <div class="card" data-testid="optimal-result-card">
+              <div class="result-head">
+                <div>
+                  <h3 class="card-title">Best Possible Answer (Optimal DP)</h3>
+                  <p class="card-sub">Evaluates all sub-amounts bottom-up</p>
+                </div>
+                <div>
+                  <div id="optimal-count" class="result-count tabular-nums">2 coins</div>
+                  <div id="optimal-status" class="result-status">GLOBAL MINIMUM</div>
+                </div>
+              </div>
+
+              <div id="optimal-coins-well" class="coins-well"></div>
+              <p id="optimal-expression" class="optimal-expression"></p>
+              <div id="dp-preview" class="dp-section"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 05. Python Code -->
+        <section id="code" class="presentation-section" data-slide-id="code">
+          <div class="section-header-row">
+            <div>
+              <p class="section-kicker">05. Python Code</p>
+              <h2 class="section-title">Clean Python 3 implementation &amp; sample run</h2>
+              <p class="section-desc">
+                Commented Python implementation of Greedy Coin Change and Activity Selection, written by the student
+                (same as the downloadable .py file), with sample input and output. The "best possible answer"
+                in the Coin Demo below is calculated by the page's JavaScript, not by this Python file.
+              </p>
+            </div>
+            <div class="slide-controls">
+              <button id="copy-code-btn" type="button" class="btn btn-secondary btn-sm">Copy Code</button>
+              <a href="./greedy_algorithms.py" download="greedy_algorithms.py" class="btn btn-dark btn-sm">
+                Download .py
+              </a>
+            </div>
+          </div>
+
+          <div class="code-shell">
+            <div class="code-toolbar">
+              <div class="code-tabs" role="tablist" aria-label="Python code tabs">
+                <button id="tab-code-btn" type="button" class="code-tab active">
+                  greedy_algorithms.py
+                </button>
+                <button id="tab-output-btn" type="button" class="code-tab">
+                  Sample Input &amp; Output
+                </button>
+              </div>
+              <span class="font-mono code-lang-label">Python 3.10+</span>
+            </div>
+            <pre id="code-panel" class="code-pre"><code>"""
+DSA Research Project - Topic 1: Greedy Algorithms
+Student: Zerentac Memmedova
+Language: Python 3.10+
+
+AI note: AI was used only to explain the ideas and to write the comments.
+The code was written by the student.
+"""
+
+
+def greedy_coin_change(coins, amount):
+    # Takes the biggest coin first. Returns the chosen coins, or None if impossible.
+    coins = sorted(coins, reverse=True)
+    chosen = []
+    remaining = amount
+
+    for coin in coins:
+        # How many copies of this coin fit into the remaining amount
+        count = remaining // coin
+        chosen.extend([coin] * count)
+        remaining = remaining - count * coin
+
+    # Anything left means greedy could not pay the full amount
+    if remaining == 0:
+        return chosen
+    else:
+        return None
+
+
+def activity_selection(activities):
+    # Each activity is (name, start, end). Always take the one that finishes first.
+    activities = sorted(activities, key=lambda e: e[2])
+    selected = []
+    last_finish = 0
+
+    for event in activities:
+        # Take it only if it starts after the last chosen activity ends
+        if event[1] &gt;= last_finish:
+            selected.append(event)
+            last_finish = event[2]
+    return selected
+
+
+# Sample input and output
+
+print(greedy_coin_change([1, 5, 10, 25], 41))   # greedy works
+print(greedy_coin_change([1, 3, 4], 6))         # greedy gives 3 coins, best is 3 + 3 (2 coins)
+print(greedy_coin_change([5, 10], 3))           # impossible, result is None
+
+events = [
+    ("Algorithms Lab", 9, 11),
+    ("Calculus Review", 10, 12),
+    ("Coffee Break", 11, 12),
+    ("Python Workshop", 12, 15),
+    ("Study Group", 13, 14),
+    ("Physics Seminar", 14, 16),
+    ("DSA Presentation", 15, 17),
+]
+for name, start, end in activity_selection(events):
+    print(name, start, end)</code></pre>
+            <pre id="output-panel" class="code-pre output-pre"><code>[25, 10, 5, 1]
+[4, 1, 1]
+None
+Algorithms Lab 9 11
+Coffee Break 11 12
+Study Group 13 14
+Physics Seminar 14 16</code></pre>
+          </div>
+
+          <div class="card bundle-card">
+            <div>
+              <h3 class="card-title">Ready-to-Submit Source Files (.html, .css, .js, .py)</h3>
+              <p class="card-sub">
+                Plain HTML, CSS, JavaScript, and Python — opens directly in any browser with zero
+                build step.
+              </p>
+            </div>
+            <div class="bundle-actions">
+              <a href="./index.html" download="index.html" class="btn btn-secondary btn-sm font-mono">
+                index.html
+              </a>
+              <a href="./style.css" download="style.css" class="btn btn-secondary btn-sm font-mono">
+                style.css
+              </a>
+              <a href="./script.js" download="script.js" class="btn btn-secondary btn-sm font-mono">
+                script.js
+              </a>
+            </div>
+          </div>
+        </section>
+
+        <!-- 06. Complexity -->
+        <section id="complexity" class="presentation-section" data-slide-id="complexity">
+          <p class="section-kicker">06. Complexity</p>
+          <h2 class="section-title">Time and space complexity in Big-O</h2>
+          <p class="section-desc">
+            Greedy algorithms trade exhaustive checking for a single pass after sorting, which makes
+            them dramatically faster than Dynamic Programming on large numeric amounts [1][4].
+          </p>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Algorithm</th>
+                  <th>Best Time</th>
+                  <th>Average Time</th>
+                  <th>Worst Time</th>
+                  <th>Space</th>
+                  <th>Why?</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Greedy Coin Change (k coin types)</strong></td>
+                  <td class="font-mono tabular-nums" style="color:#047857;">O(1)</td>
+                  <td class="font-mono tabular-nums">O(k log k + m)</td>
+                  <td class="font-mono tabular-nums">O(k log k + m)</td>
+                  <td class="font-mono tabular-nums" style="color:#1d4ed8;">O(k + m)</td>
+                  <td>
+                    Best case: amount = 0 returns at once. Otherwise sorting k denominations costs
+                    O(k log k). Each coin type is then used once with integer division
+                    (<code class="inline-code">remaining // coin</code>), and building the answer list costs
+                    O(m), where m is the number of coins returned. In the worst case m = A (only 1-unit
+                    coins), so the time also grows with the amount A.
+                  </td>
+                </tr>
+                <tr>
+                  <td><strong>Activity Selection (n intervals)</strong></td>
+                  <td class="font-mono tabular-nums" style="color:#047857;">O(n)</td>
+                  <td class="font-mono tabular-nums">O(n log n)</td>
+                  <td class="font-mono tabular-nums">O(n log n)</td>
+                  <td class="font-mono tabular-nums" style="color:#1d4ed8;">O(n)</td>
+                  <td>
+                    Sorting n activities by finish time dominates at O(n log n). The greedy linear
+                    scan checks each activity once in O(n). Best case: if the input is already sorted,
+                    Python's Timsort needs only O(n) [4].
+                  </td>
+                </tr>
+                <tr>
+                  <td><strong>DP Coin Change (comparison baseline)</strong></td>
+                  <td class="font-mono tabular-nums" style="color:#047857;">O(A · k)</td>
+                  <td class="font-mono tabular-nums">O(A · k)</td>
+                  <td class="font-mono tabular-nums">O(A · k)</td>
+                  <td class="font-mono tabular-nums" style="color:#1d4ed8;">O(A)</td>
+                  <td>
+                    Fills a table of size A + 1 testing up to k coins at each entry. Optimal on any
+                    coin system, but scales with target A.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 07. Comparison & Real-World Use -->
+        <section id="comparison" class="presentation-section" data-slide-id="comparison">
+          <p class="section-kicker">07. Comparison &amp; Real-World Use</p>
+          <h2 class="section-title">Greedy vs Dynamic Programming &amp; Brute Force</h2>
+          <p class="section-desc">
+            Understanding when to pick Greedy over Dynamic Programming or Backtracking is essential
+            in algorithm design [1][2].
+          </p>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Criterion</th>
+                  <th style="color:#1e40af;">Greedy Algorithms</th>
+                  <th>Dynamic Programming</th>
+                  <th>Brute Force / Backtracking</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Decision strategy</strong></td>
+                  <td class="col-greedy">
+                    Commits to the locally best choice right now and never reconsiders.
+                  </td>
+                  <td>Solves overlapping subproblems and compares all valid paths.</td>
+                  <td>Tries every possible combination recursively.</td>
+                </tr>
+                <tr>
+                  <td><strong>Guarantees global optimum?</strong></td>
+                  <td class="col-greedy">
+                    Only when Greedy Choice Property and Optimal Substructure hold.
+                  </td>
+                  <td>Always optimal whenever Optimal Substructure holds.</td>
+                  <td>Always optimal if it finishes in time.</td>
+                </tr>
+                <tr>
+                  <td><strong>Typical speed</strong></td>
+                  <td class="col-greedy">Very fast: usually O(n log n) or O(n).</td>
+                  <td>Moderate: polynomial in input or target value, e.g. O(A · k).</td>
+                  <td>Exponential: O(2^n), impractical beyond tiny inputs.</td>
+                </tr>
+                <tr>
+                  <td><strong>Memory footprint</strong></td>
+                  <td class="col-greedy">Small: O(k + m) for coin change, O(n) for activity selection.</td>
+                  <td>Requires an O(A) or O(n^2) DP table.</td>
+                  <td>O(depth) call stack, high time cost.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3 class="font-display sub-heading">Where greedy algorithms power real software</h3>
+          <div class="grid-2">
+            <article class="card">
+              <p class="card-sub">Maps &amp; GPS Navigation</p>
+              <h4 class="card-title">Dijkstra's Shortest Path</h4>
+              <p class="use-rule">
+                Greedy rule: Always expand the unvisited node with the smallest known distance.
+              </p>
+              <p class="card-body">
+                Used in routing engines (Google Maps, OSPF internet routing) when edge weights are
+                non-negative.
+              </p>
+            </article>
+            <article class="card">
+              <p class="card-sub">Telecom &amp; Power Grids</p>
+              <h4 class="card-title">Kruskal's &amp; Prim's MST</h4>
+              <p class="use-rule">
+                Greedy rule: Add the cheapest edge that connects two components without a cycle.
+              </p>
+              <p class="card-body">
+                Minimizes total cable or fiber length when connecting cities or circuit board pins.
+              </p>
+            </article>
+            <article class="card">
+              <p class="card-sub">File Compression (ZIP, PNG, MP3)</p>
+              <h4 class="card-title">Huffman Coding</h4>
+              <p class="use-rule">
+                Greedy rule: Repeatedly merge the two characters with the lowest frequency.
+              </p>
+              <p class="card-body">
+                Assigns shorter bit codes to frequent characters and longer codes to rare ones [2].
+              </p>
+            </article>
+            <article class="card">
+              <p class="card-sub">Operating Systems &amp; Calendars</p>
+              <h4 class="card-title">CPU Job &amp; Room Scheduling</h4>
+              <p class="use-rule">
+                Greedy rule: Pick the shortest job or earliest-finishing reservation first.
+              </p>
+              <p class="card-body">
+                Shortest Job First minimizes the average waiting time in single-resource schedulers; earliest-finish
+                booking maximizes the number of reservations in one room.
+              </p>
+            </article>
+          </div>
+        </section>
+
+        <!-- 08. Quiz & Sources -->
+        <section id="quiz" class="presentation-section" data-slide-id="quiz">
+          <div class="section-header-row">
+            <div>
+              <p class="section-kicker">08. Self-Check Quiz</p>
+              <h2 class="section-title">Test your understanding</h2>
+              <p class="section-desc">
+                Select an answer for each question to receive instant feedback and an explanation.
+              </p>
+            </div>
+            <div class="slide-controls">
+              <span id="quiz-score" data-testid="quiz-score" class="font-mono tabular-nums quiz-score">
+                Score: 0 / 5 (0 answered)
+              </span>
+              <button id="quiz-reset-btn" type="button" class="btn btn-secondary btn-sm">
+                Reset Quiz
+              </button>
+            </div>
+          </div>
+
+          <div id="quiz-container" class="quiz-stack"></div>
+
+          <div class="sources-block">
+            <p class="section-kicker">Sources &amp; Textbooks</p>
+            <h2 class="section-title">Academic references cited</h2>
+            <ol class="source-list">
+              <li class="source-item">
+                <div>
+                  <p class="source-citation">
+                    <span class="toc-num">[1]</span>
+                    Miller, B. N., &amp; Ranum, D. L. (2011).
+                    <em>Problem Solving with Algorithms and Data Structures using Python</em>.
+                    Runestone Academy.
+                  </p>
+                  <p class="card-sub">
+                    Course literature list textbook — covers dynamic programming vs greedy coin
+                    change and Python analysis.
+                  </p>
+                </div>
+                <a
+                  href="https://runestone.academy/ns/books/published/pythonds/index.html"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="source-link"
+                >
+                  Reference
+                </a>
+              </li>
+              <li class="source-item">
+                <div>
+                  <p class="source-citation">
+                    <span class="toc-num">[2]</span>
+                    Goodrich, M. T., Tamassia, R., &amp; Goldwasser, M. H. (2013).
+                    <em>Data Structures and Algorithms in Python</em>. John Wiley &amp; Sons.
+                  </p>
+                  <p class="card-sub">
+                    Course literature list textbook — covers the greedy paradigm, Huffman coding,
+                    and algorithm analysis.
+                  </p>
+                </div>
+                <a
+                  href="https://www.wiley.com/en-us/Data+Structures+and+Algorithms+in+Python-p-9781118290279"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="source-link"
+                >
+                  Reference
+                </a>
+              </li>
+              <li class="source-item">
+                <div>
+                  <p class="source-citation">
+                    <span class="toc-num">[3]</span>
+                    Cormen, T. H., Leiserson, C. E., Rivest, R. L., &amp; Stein, C. (2022).
+                    <em>Introduction to Algorithms</em> (4th ed., Chapter 15). MIT Press.
+                  </p>
+                  <p class="card-sub">
+                    Formal proofs of the Activity Selection problem, Greedy Choice Property, and
+                    Optimal Substructure.
+                  </p>
+                </div>
+                <a
+                  href="https://mitpress.mit.edu/9780262046305/introduction-to-algorithms/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="source-link"
+                >
+                  Reference
+                </a>
+              </li>
+              <li class="source-item">
+                <div>
+                  <p class="source-citation">
+                    <span class="toc-num">[4]</span>
+                    Python Software Foundation. (2025).
+                    <em>Python 3 Standard Library Documentation: Sorting HOW TO &amp; Built-in Types</em>.
+                  </p>
+                  <p class="card-sub">
+                    Reference for Timsort O(n log n) complexity in sorted() and list operations.
+                  </p>
+                </div>
+                <a
+                  href="https://docs.python.org/3/howto/sorting.html"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="source-link"
+                >
+                  Reference
+                </a>
+              </li>
+            </ol>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <span>DSA Research Project · Topic 01: Greedy Algorithms · Prepared by Zerentac Memmedova</span>
+        <span>
+          <a href="./greedy_algorithms.py" download="greedy_algorithms.py" class="footer-link">
+            greedy_algorithms.py
+          </a>
+        </span>
+      </div>
+    </footer>
+
+    <script defer src="./script.js"></script>
+  </body>
+</html>
